@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Shows in the game's addon list with an icon and the two-tone Wick title, under a Wick's Mods heading.
+
 ## 0.1.0 (2026-10-23)
 
 The first release.
