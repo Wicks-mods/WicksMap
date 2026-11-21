@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- "Interface action failed because of an AddOn", naming Wick's Map, when
+  the world map was clicked in combat. The right-click menu was hooked
+  into the game's own click handling, which made every click on the map
+  count as the addon's, and the game refuses a map change from an addon
+  in a fight. The right-click is caught by a frame of the addon's own
+  now, and nothing of it sits in the game's click handling.
+- In combat the mouse wheel no longer changes map level, on either
+  client, for the same reason. It zooms within the map as the game does,
+  and changes maps again when the fight ends.
+
 ## 0.1.2 (2026-11-21)
 
 ### Fixed

@@ -138,6 +138,9 @@ end
 -- own. Out of a fight that is harmless; in one it is not worth the risk,
 -- so the wheel goes back to zooming the way it always did.
 function ns.CanChangeMap()
+    -- Never in combat, on any client: a map changed from addon code has the
+    -- game lay its icons out as addon code, and in a fight that is refused.
+    if InCombatLockdown and InCombatLockdown() then return false end
     if not (Core.Client and Core.Client.hasSecrets) then return true end
     return not Core.Restrict:AnyActive()
 end

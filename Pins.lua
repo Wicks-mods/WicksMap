@@ -561,11 +561,72 @@ function Pins:PinHere(title)
     return p
 end
 
+-- The right-click that opens the menu.
+--
+-- It used to come through the map's own list of click handlers, ours put
+-- first. That list is the game's: with a function of ours in it, the game's
+-- handling of EVERY click on the map ran as addon code from our handler
+-- on, a left-click on a zone included. Changing map from there makes the
+-- game lay its icons out again, which calls a protected function, and in
+-- combat that is refused: "WicksMap was blocked from
+-- Button:SetPassThroughButtons()", and a map that would not change.
+--
+-- So the click is caught by a frame of our own instead, laid over the map
+-- under our pins. It takes the right button only: the other buttons, the
+-- wheel and the pointer's movement go through to the map untouched, and
+-- nothing of ours is in the game's click handling at all. It stands aside
+-- (hidden) while Shift is held or the option is off, so those right-clicks
+-- are the game's again.
+--
+-- Letting the other buttons through is itself protected, so the frame is
+-- made out of combat; a map first opened in a fight gets it when the fight
+-- ends. A client without that call keeps the old handler.
+local catcher
+local function catcherWanted()
+    local db = ns.DB()
+    return (db and db.rightClick) and not IsShiftKeyDown() and true or false
+end
+
+local function makeCatcher(wm)
+    if catcher or (InCombatLockdown and InCombatLockdown()) then return end
+    local _, top = ns.PinLevels(wm)
+    local f = CreateFrame("Frame", nil, wm)
+    f:SetAllPoints(wm.ScrollContainer)
+    -- Over the game's icons, as the old handler came before theirs; under
+    -- our own pins, which take their own clicks.
+    f:SetFrameLevel(math.min(top + 5, 9299))
+    f:EnableMouse(true)
+    if f.SetMouseMotionEnabled then f:SetMouseMotionEnabled(false) end
+    f:SetPassThroughButtons("LeftButton", "MiddleButton", "Button4", "Button5")
+    f:SetScript("OnMouseUp", function(_, button)
+        if button ~= "RightButton" then return end
+        local x, y = wm:GetNormalizedCursorPosition()
+        Core.safe(onCanvasClick, wm, button, x, y)
+    end)
+    f:SetShown(catcherWanted())
+    catcher = f
+    Pins.catcher = f
+end
+
 function Pins:Attach(wm)
     if self.attached then return end
     self.attached = true
     self:Layer(wm)
-    if wm.AddCanvasClickHandler then
+    local probe = CreateFrame("Frame")
+    if probe.SetPassThroughButtons and wm.GetNormalizedCursorPosition then
+        makeCatcher(wm)
+        local ev = CreateFrame("Frame")
+        ev:RegisterEvent("MODIFIER_STATE_CHANGED")
+        ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+        ev:SetScript("OnEvent", function(_, event)
+            if event == "PLAYER_REGEN_ENABLED" then makeCatcher(wm) end
+            if catcher then catcher:SetShown(catcherWanted()) end
+        end)
+        wm:HookScript("OnShow", function()
+            makeCatcher(wm)
+            if catcher then catcher:SetShown(catcherWanted()) end
+        end)
+    elseif wm.AddCanvasClickHandler then
         -- Above the game's own handlers, so a right-click reaches us first.
         wm:AddCanvasClickHandler(onCanvasClick, 100)
     end
