@@ -1,4 +1,4 @@
-## Interface: 20505, 20506, 16001
+## Interface: 20505, 20506, 16001, 16002
 ## Title: |cffD4C8A1Wick's|r |cff4FC778Map|r
 ## Notes: Scroll the world map from the world to a continent to a zone, and pin places of your own.
 ## Author: Wick
