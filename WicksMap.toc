@@ -2,7 +2,7 @@
 ## Title: |cffD4C8A1Wick's|r |cff4FC778Map|r
 ## Notes: Scroll the world map from the world to a continent to a zone, and pin places of your own.
 ## Author: Wick
-## Version: 0.1.2
+## Version: 0.1.3
 ## OptionalDeps: WickCore
 ## SavedVariables: WicksMapDB
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
