@@ -596,7 +596,16 @@ local function makeCatcher(wm)
     -- our own pins, which take their own clicks.
     f:SetFrameLevel(math.min(top + 5, 9299))
     f:EnableMouse(true)
-    if f.SetMouseMotionEnabled then f:SetMouseMotionEnabled(false) end
+    -- The pointer's movement must reach the game's icons underneath, or
+    -- their tooltips stop showing. Switching motion off on this frame is
+    -- not enough: it still sits on top and takes the hover. Handing the
+    -- movement on is what works; a client without that call gets motion
+    -- switched off, the next best thing.
+    if f.SetPropagateMouseMotion then
+        f:SetPropagateMouseMotion(true)
+    elseif f.SetMouseMotionEnabled then
+        f:SetMouseMotionEnabled(false)
+    end
     f:SetPassThroughButtons("LeftButton", "MiddleButton", "Button4", "Button5")
     f:SetScript("OnMouseUp", function(_, button)
         if button ~= "RightButton" then return end
